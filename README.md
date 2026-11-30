@@ -23,11 +23,13 @@ This project examines global historical volcanic eruptions (1500–2026) to expl
 - `data`: Contains raw and processed datasets:
   - `data/raw/volcano.tsv`: Raw eruption records from NOAA NCEI
   - `data/processed/clean_volcanoes.rds`: Cleaned dataset for historical eruptions with valid coordinates
+  
 - `scripts`: Contains all R scripts
   - `scripts/01_processing/data_processing.R`: This file reads `data/raw/volcano.tsv`, standardizes volcano types, fills missing VEI and fatality values with zero, creates `vei_category` and `decade` variables, filters to `year >= 1500` with valid coordinates, and exports `data/processed/clean_volcanoes.rds`
   - `scripts/03_content/exploratory_data_visualization.R`: This file reads `data/processed/clean_volcanoes.rds` and `maps::map_data("world")`, creates exploratory and spatial plots, and exports `results/img/plot1_vei_vs_fatalities.png`, `results/img/plot2_volcano_type_deaths.png`, and `results/img/plot3_spatial_impact_map.png`
   - `scripts/03_content/spatial_data_visualization.R`: This file reads `data/processed/clean_volcanoes.rds` and `rnaturalearth` boundary data, creates multi-panel visualizations, and exports `results/img/vei_and_morphology_fatalities.png` and `results/img/spatial_eruptions_by_vei.png`
   - `scripts/03_content/.Rhistory`: R command history file located in `scripts/03_content`
+  
 - `results`: Contains all outputs
   - `results/img/plot1_vei_vs_fatalities.png`: Log-scale boxplot and jitter plot of fatalities by VEI category for eruptions with nonzero deaths, exported by `scripts/03_content/exploratory_data_visualization.R`
   - `results/img/plot2_volcano_type_deaths.png`: Horizontal bar chart of total cumulative fatalities by volcano type, exported by `scripts/03_content/exploratory_data_visualization.R`
@@ -53,7 +55,6 @@ my_portfolio/
 │   ├── 01_processing/
 │   │   └── data_processing.R
 │   └── 03_content/
-│       ├── .Rhistory
 │       ├── exploratory_data_visualization.R
 │       └── spatial_data_visualization.R
 ├── .gitignore
