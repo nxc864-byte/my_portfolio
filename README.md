@@ -28,14 +28,13 @@ This project examines global historical volcanic eruptions (1500–2026) to expl
   - `scripts/01_processing/data_processing.R`: This file reads `data/raw/volcano.tsv`, standardizes volcano types, and exports `data/processed/clean_volcanoes.rds`
   - `scripts/03_content/exploratory_data_visualization.R`: This file reads `data/processed/clean_volcanoes.rds` and `maps::map_data("world")`, creates exploratory and spatial plots, and exports `results/img/plot1_vei_vs_fatalities.png`, `results/img/plot2_volcano_type_deaths.png`, and `results/img/plot3_spatial_impact_map.png`
   - `scripts/03_content/spatial_data_visualization.R`: This file reads `data/processed/clean_volcanoes.rds` and `rnaturalearth` boundary data, creates multi-panel visualizations, and exports `results/img/vei_and_morphology_fatalities.png` and `results/img/spatial_eruptions_by_vei.png`
-  - `scripts/03_content/.Rhistory`: R command history file located in `scripts/03_content`
   
 - `results`: Contains all outputs
   - `results/img/plot1_vei_vs_fatalities.png`: Log-scale boxplot and jitter plot of fatalities by VEI category for eruptions with nonzero deaths, exported by `scripts/03_content/exploratory_data_visualization.R`
   - `results/img/plot2_volcano_type_deaths.png`: Horizontal bar chart of total cumulative fatalities by volcano type, exported by `scripts/03_content/exploratory_data_visualization.R`
   - `results/img/plot3_spatial_impact_map.png`: Global map of major eruptions, scaled by fatalities and colored by volcano type, exported by `scripts/03_content/exploratory_data_visualization.R`
   - `results/img/vei_and_morphology_fatalities.png`: Multi-panel plot of VEI, volcano morphology, and fatalities, exported by `scripts/03_content/spatial_data_visualization.R`
-  - `results/img/spatial_eruptions_by_vei.png`: Spatial multi-panel map of eruptions by VEI using `rnaturalearth` boundaries, exported by `scripts/03_content/spatial_data_visualization.R`
+  - `results/img/spatial_eruptions_by_vei.png`: Spatial multipanel map of eruptions by VEI using `rnaturalearth` boundaries, exported by `scripts/03_content/spatial_data_visualization.R`
 
 ```text
 my_portfolio/
