@@ -36,9 +36,10 @@ This project examines global historical volcanic eruptions (1500–2026) to expl
   - `results/img/vei_and_morphology_fatalities.png`: Multi-panel plot of VEI, volcano morphology, and fatalities, exported by `scripts/03_content/spatial_data_visualization.R`
   - `results/img/spatial_eruptions_by_vei.png`: Spatial multipanel map of eruptions by VEI using `rnaturalearth` boundaries, exported by `scripts/03_content/spatial_data_visualization.R`
 
-- Report files:
-  - `final_report.qmd`
-  - `final_report.pdf`: Rendered final report linked above
+
+## Final report
+
+- **Report source and rendered output:** [Final Report (PDF)](final_report.pdf) (`final_report.qmd` in the repository root)
 
 ```text
 my_portfolio/
