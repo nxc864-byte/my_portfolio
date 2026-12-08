@@ -1,0 +1,12 @@
+@misc{noaa_ncei_volcanoes,
+  author = {{NOAA National Centers for Environmental Information}},
+  title = {Significant Volcanic Eruptions Database},
+  year = {2026},
+  url = {https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.hazards:300}
+}
+
+@manual{rnaturalearth,
+  title = {rnaturalearth: World Map Data from Natural Earth},
+  author = {Philippe Massicotte and Andy South},
+  year = {2026}
+}

@@ -1,0 +1,101 @@
+---
+title: "Analyzing Global Volcanic Hazards Data (1500 to 2026)"
+subtitle: "EVR 628 Data Management and Visualization"
+author: "Nayonika Choudhury"
+date: today
+bibliography: references.bib
+format:
+  pdf:
+    geometry: margin=1in
+    number-sections: false
+    include-in-header:
+      text: |
+        \usepackage{fancyhdr}
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyfoot[C]{\thepage}
+        \renewcommand{\headrulewidth}{0pt}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+  
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(scales)
+
+volcanoes <- read_rds("data/processed/clean_volcanoes.rds")
+
+n_eruptions <- nrow(volcanoes)
+year_min <- min(volcanoes$year, na.rm = TRUE)
+year_max <- max(volcanoes$year, na.rm = TRUE)
+n_fatal_eruptions <- sum(volcanoes$deaths_clean > 0, na.rm = TRUE)
+total_deaths <- sum(volcanoes$deaths_clean, na.rm = TRUE)
+n_vei3_plus <- sum(volcanoes$vei_clean >= 3, na.rm = TRUE)
+
+top_morphology <- volcanoes |>
+  filter(deaths_clean > 0, volcano_type_clean != "Unknown") |>
+  group_by(volcano_type_clean) |>
+  summarise(deaths = sum(deaths_clean), .groups = "drop") |>
+  arrange(desc(deaths)) |>
+  slice(1)
+
+top_morphology_pct <- round((top_morphology$deaths / total_deaths) * 100, 1)
+```
+
+
+## Introduction
+
+Historical volcanic eruptions from `r year_min`-`r year_max` vary widely in explosive scale, tectonic setting, and human cost, making structured synthesis essential for understanding where volcanic hazard translates into severe mortality. Raw data were sourced from the NOAA NCEI Significant Volcanic Eruptions Database [@ncei_volcanoes]. The National Centers for Environmental Information (NCEI) classifies a significant eruption as one that meets one of the following criteria: (i) the eruption resulted in fatalities, (ii) the eruption caused damage amounting to ~$1 million, (iii) the eruption has a VEI of 6 or more, or (iv) the eruption caused a tsunami or was associated with a major earthquake. This project evaluates `r comma(n_eruptions)` historical eruption records across 48 countries and 236 volcanoes, of which `r comma(n_fatal_eruptions)` were fatal eruptions totaling `r comma(total_deaths)` recorded deaths, to examine how Volcanic Explosivity Index (VEI) tiers, volcano morphology, and geographic distribution shape impact on humans. This report analyzes broad mortality patterns across eruption styles and highlights regional volcanic hotspots such as the Indo-Pacific.
+
+## Objectives
+
+The objective of this report is to explore how historical volcanic eruption fatalities (`r year_min`-`r year_max`) vary across VEI tiers, volcano morphology, and geographic distribution. Specifically, this report asks:
+
+1. How do recorded fatalities vary across VEI tiers and explosivity categories?
+2. How does cumulative mortality differ across standardized volcano morphologies?
+3. Where are major explosive eruptions and high-fatality hotspots concentrated spatially?
+
+These questions are answered through exploratory and spatial visualizations.
+
+
+## Data Sources
+
+Data in this report are sourced from the NOAA National Centers for Environmental Information Significant Volcanic Eruptions Database [@ncei_volcanoes]. The database comprises 828 significant eruption records across 36 variables. Core variables include:^[Full List of Variables: Search Parameters, Year, Mo, Dy, Tsu, Eq, Name, Location, Country, Latitude, Longitude, Elevation (m), Type, Eruption, VEI, Agent, Deaths, Death Description, Missing, Missing Description, Injuries, Injuries Description, Damage (\$Mil), Damage Description, Houses Destroyed, Houses Destroyed Description, Total Deaths, Total Death Description, Total Missing, Total Missing Description, Total Injuries, Total Injuries Description, Total Damage (\$Mil), Total Damage Description, Total Houses Destroyed, Total Houses Destroyed Description]. Year, Name, Country, Latitude, Longitude, Elevation (m), Type, VEI, and Deaths. The historical record was filtered to the year `r year_min` onwards and valid (non-missing) coordinates - yielding `r comma(n_eruptions)` results. Reported VEI tier results range from 0 (non-explosive) to 7+ (supervolcano status), and recorded fatalities span 0 to 28,000. Country boundary polygons were obtained from Natural Earth via `rnaturalearth` [@rnaturalearth] (and `maps::map_data("world")` in `exploratory_data_visualization.r`).
+
+
+## Data Processing
+
+Initial explosion records from `volcano.tsv`, containing 828 rows (individual eruption records) and 36 columns (variables), were imported in R. The data were subsetted to nine core variables (`year`, `name`, `country`, `latitude`, `longitude`, `elevation`, `volcano_type`, `vei`, and `deaths`) and filtered to historical eruptions from the year `r year_min` onwards (`year >= 1500`) with non-missing coordinates (`latitude` and `longitude`). This yielded `r comma(n_eruptions)` rows saved to `data/processed/clean_volcanoes.rds` across 14 columns (81 pre-1500 results and 1 row with missing year and coordinate metadata were removed). Missing values in `vei` (67 results) and `deaths` (358 results) were replaced with 0 (in the new columns: `vei_clean` and `deaths_clean`) to retain all observations across quantitative summaries while preserving raw fields. This was done to maintain consistency across the project, but it is important to note that converting unrecorded entries to zero can understate the true severity of incomplete explosion reports. Accurate on-ground reporting and data entry are paramount to a robust dataset.
+
+Raw volcano morphology (`volcano_type`) was grouped into five standardized categories: Stratovolcano, Shield Volcano, Caldera, Complex Volcano, and Other using conditional pattern matching (`case_when()` and `str_detect()`). Eruption explosivity (`vei_clean`) was binned into three categories (Low Explosivity (VEI 0-2), Moderate Explosivity (VEI 3-4), and Catastrophic (VEI 5+)), and each eruption's decade was calculated by taking the integer division of the year by 10 and multiplying by 10 (`(year %/% 10) * 10`). For fatality summaries and plots, records were filtered to fatal eruptions (`deaths_clean > 0`), and volcano morphologies were ordered or ranked by their cumulative death toll (`deaths_clean`). For the final global and Indo-Pacific hotspot maps in `spatial_data_visualization.R`, eruptions with `vei_clean >= 3` were converted from `longitude` and `latitude` columns into a simple features (`sf`) point object using the WGS84 coordinate reference system (`crs = 4326`) and paired with medium-resolution country boundaries from `rnaturalearth::ne_countries(scale = "medium", returnclass = "sf")`.
+
+
+## Main Findings
+
+Across the historical record (`r year_min`-`r year_max`), the deadliest eruptions in the dataset are dominated by stratovolcanoes, with Mont Pelée in Martinique (~28,000 deaths), Nevado del Ruiz in Colombia (23,080 deaths), and Mount Tambora in Indonesia (11,000 deaths) recording the highest fatality tolls. Spatial mapping highlights a major volcanic hazard hotspot across the Indo-Pacific region, spanning the Sunda Arc in Indonesia, the Philippines, and Papua New Guinea - where Indonesian stratovolcanoes account for the largest regional death tolls, led by Mount Tambora (11,000 deaths), Kelud (~10,000 deaths in 1586 and ~5,110 deaths in 1919), and Galunggung (~4,011 deaths) (Figure 2). Compared with stratovolcanoes, non-stratovolcano morphologies generally record lower cumulative mortality, with notable exceptions tied to specific high-impact events such as the Kīlauea explosion in the United States (~5,405 deaths caused by a shield volcano).
+
+![Fatalities across VEI tiers and cumulative mortality by volcano morphology for historical eruptions (`r year_min`-`r year_max`). Panel (a) shows recorded death tolls and log-scale mean severity across VEI tiers, and panel (b) shows cumulative deaths and percentage share across standardized volcano morphologies.](results/img/vei_and_morphology_fatalities.png){#fig-vei-morphology fig-pos="htbp" width="72%"}
+
+![Global distribution and Indo-Pacific hotspot of explosive eruptions (VEI 3+) from `r year_min`-`r year_max`. Panel (a) shows global explosive eruptions scaled by recorded deaths and colored by volcano morphology, and panel (b) zooms in on the Indo-Pacific hotspot with longitude on the x-axis and latitude on the y-axis.](results/img/spatial_eruptions_by_vei.png){#fig-spatial-hotspot fig-pos="htbp" width="72%"}
+
+Across fatal eruptions (`deaths_clean > 0`), log-scale mean fatalities and upper-tail severity increase across VEI tiers, while showing substantial spread within each group (@fig-vei-morphology)^[Log-scale mean fatalities are summarized across fatal events (`deaths_clean > 0`), and treating missing death entries as zero may make historical fatality totals conservative.]. Low-explosivity eruptions (VEI 0-2) have a log-scale mean of 5.0 deaths (median 3, range 1-1,500 across 179 fatal eruptions), with most events clustered at low death counts and occasional outliers reaching up to 1,500 deaths. Moderate-explosivity eruptions (VEI 3-4) show a log-scale mean of 19.6 deaths (median 9.5, range 1-28,000 across 192 fatal eruptions), spanning a wide distribution that includes the highest single-eruption death tolls in the dataset. Catastrophic eruptions (VEI 5+) show a log-scale mean of 372.6 deaths (median 1,500, range 1-11,000 across 17 fatal eruptions), with only one VEI 7 eruption in the filtered dataset - Mount Tambora in 1815 (11,000 deaths).
+
+Cumulative human mortality is heavily concentrated in stratovolcanoes, which account for ~`r comma(top_morphology$deaths)` deaths (`r top_morphology_pct`%) across 269 fatal eruptions (@fig-vei-morphology). Complex volcanoes (~10,209 deaths; 6.4%) and shield volcanoes (6,321 deaths; 4.0%) together contribute ~16,530 deaths (10.4%). Morphologies grouped under Other^[tuff cones, maar volcanoes, lava domes, submarine volcanoes, fissure vents, cinder cones, pyroclastic cones, and subglacial volcanoes].
+account for ~3,853 deaths (2.4%), while calderas record the smallest cumulative share at ~2,072 deaths (1.3%).
+
+
+
+## References
+
+::: {#refs}
+:::
+
+
+
+
+

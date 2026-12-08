@@ -18,7 +18,7 @@ This project examines global historical volcanic eruptions (1500–2026) to expl
 - **Source:** <https://www.naturalearthdata.com/> and <https://cran.r-project.org/package=maps>
 - **Date of access:** November 2026
 
-## Repository structure and contents
+## Repository structure
 
 - `data`: Contains raw and processed datasets:
   - `data/raw/volcano.tsv`: Raw eruption records from NOAA NCEI
